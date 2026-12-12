@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>영화 산업 리서치 그래프</title>
+<meta name="claude:search" content="영화 산업 리서치 통계를 흰 바탕에 그래프 세 개만 보여 주는 웹 발표 한 장입니다. Enter나 화살표 키를 누르면 막대 그래프(1인당 연평균 관람 횟수), 가로 막대 그래프(전체 관객수와 특수상영 매출액), 관계도 순서로 차례로 나타납니다. 글 없이 큰 숫자와 주황 강조만 쓴 미니멀 인포그래픽 스타일입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFFFFF;--ink:#0E1116;--mute:#8A919C;--line:#E7E9ED;--dim:#E4E7EC;--acc:#0E1116;--t1:64px;--t2:20px;--t3:16px;--ease:cubic-bezier(.2,.8,.2,1);--s:1}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#F1F2F4;overflow:hidden}
+body{font-family:Pretendard,'Noto Sans KR',-apple-system,'Apple SD Gothic Neo',sans-serif;letter-spacing:-.03em;word-break:keep-all;color:var(--ink);-webkit-font-smoothing:antialiased}
+.stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+.slide{position:relative;width:1920px;height:1080px;flex:none;background:var(--bg);transform:scale(var(--s));transform-origin:center;overflow:hidden}
+.n{font-family:Inter,Pretendard,'Noto Sans KR',sans-serif;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+
+.cols{position:absolute;left:120px;right:120px;top:110px;bottom:110px;display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.col{position:relative;padding:0 64px;cursor:pointer;transition:opacity .5s var(--ease)}
+.col:first-child{padding-left:0}.col:last-child{padding-right:0}
+.col+.col::before{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:var(--line)}
+.cols:hover .col{opacity:.45}.cols .col:hover{opacity:1}
+.cap{position:absolute;left:0;top:0;font-size:var(--t3);font-weight:500;line-height:1;color:var(--mute);opacity:0;transition:opacity .8s var(--ease)}
+.col:first-child .cap{left:0}.col:not(:first-child) .cap{left:64px}
+.col.on .cap{opacity:1}
+.box{position:absolute;left:0;right:0;top:56px;bottom:0}
+.col:not(:first-child) .box{left:64px}.col:not(:last-child) .box{right:64px}
+
+/* 1 막대 */
+.plot{position:absolute;left:0;right:0;top:0;bottom:56px}
+.gl{position:absolute;left:0;right:0;height:1px;background:#F0F1F4}
+.base{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--ink)}
+.bars{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:flex-end;padding:0 4px}
+.bw{position:relative;width:128px;height:100%;display:flex;align-items:flex-end}
+.bb{width:100%;height:0;background:var(--dim);border-radius:8px 8px 0 0;transition:height 1.3s var(--ease),background .3s}
+.bw.hi .bb{background:var(--ink)}
+.bw:not(.hi):hover .bb{background:#C9CED6}
+.bv{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:var(--t1);font-weight:700;line-height:1;padding-bottom:16px;opacity:0;transition:bottom 1.3s var(--ease),opacity .6s .8s}
+.bv small{font-size:var(--t2);font-weight:600;color:var(--mute);margin-left:4px;letter-spacing:0}
+.col.on .bv{opacity:1}
+.xl{position:absolute;left:0;right:0;bottom:0;height:56px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 4px;font-size:var(--t3);color:var(--mute);font-weight:500}
+.xl span{width:128px;text-align:center}
+.trend{position:absolute;left:0;top:0;width:100%;height:calc(100% - 56px);overflow:visible;pointer-events:none}
+.trend path{fill:none;stroke:#8A919C;stroke-width:2;stroke-dasharray:6 7;opacity:0;transition:opacity .6s 1.5s}
+.col.on .trend path{opacity:1}
+.delta{position:absolute;height:44px;padding:0 18px;border-radius:999px;background:var(--ink);color:#fff;font-size:var(--t2);font-weight:600;display:flex;align-items:center;white-space:nowrap;margin:-22px 0 0 -84px;opacity:0;transform:scale(.8);transition:opacity .6s 1.7s,transform .6s 1.7s var(--ease)}
+.col.on .delta{opacity:1;transform:none}
+
+/* 2 가로 막대 */
+.g{position:absolute;left:0;right:0}
+.g1{top:70px}.g2{top:440px}
+.gh{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;height:96px}
+.gh .lb{font-size:var(--t3);font-weight:500;line-height:1;color:var(--mute)}
+.big{display:flex;align-items:flex-end;gap:12px;line-height:.85;opacity:0;transform:translateY(12px);transition:opacity .7s 1s,transform .7s 1s var(--ease)}
+.col.on .big{opacity:1;transform:none}
+.big .p{font-size:var(--t1);font-weight:700;color:var(--ink)}
+.big .a{font-size:var(--t2);font-weight:600;padding-bottom:4px;color:var(--mute)}
+.rw{height:74px;margin-top:12px;background:#F4F5F7;border-radius:10px;overflow:hidden}
+.fl{height:100%;width:0;display:flex;align-items:center;justify-content:space-between;padding:0 22px;font-size:var(--t2);font-weight:600;white-space:nowrap;overflow:hidden;background:var(--dim);color:#4A515C;border-radius:10px;transition:width 1.4s var(--ease),filter .3s}
+.fl.hi{background:var(--ink);color:#fff}
+.fl b{font-weight:600}
+.rw:hover .fl{filter:brightness(.94)}
+
+/* 3 관계도 */
+.net{position:absolute;inset:0}
+.net svg{width:100%;height:100%;overflow:visible}
+.spoke{stroke:#B9BFC8;stroke-width:1.6;fill:none;stroke-dasharray:240;stroke-dashoffset:240;transition:stroke-dashoffset 1s var(--ease),stroke .3s,opacity .3s}
+.col.on .spoke{stroke-dashoffset:0}
+.ring{fill:none;stroke:#D5D9DF;stroke-width:1.4;stroke-dasharray:3 8;opacity:0;transition:opacity 1s 1s;transform-origin:var(--cx) var(--cy);animation:spin 60s linear infinite}
+.col.on .ring{opacity:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+.nd{cursor:pointer;opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.5);transition:opacity .6s,transform .8s var(--ease)}
+.col.on .nd{opacity:1;transform:none}
+.nd circle{fill:#fff;stroke:#C9CED6;stroke-width:1.6;transition:fill .3s,stroke .3s}
+.nd text{font-size:var(--t2);font-weight:600;fill:var(--ink);text-anchor:middle;transition:fill .3s}
+.nd:hover circle{fill:var(--ink);stroke:var(--ink)}
+.nd:hover text{fill:#fff}
+.cr circle{fill:var(--acc);stroke:none}
+.cr:hover circle{fill:var(--acc)}
+.cr text{fill:#fff!important;font-size:var(--t2);font-weight:600}
+.cr text.s{font-weight:500;font-size:var(--t3);opacity:.8}
+.pulse{fill:none;stroke:#8A919C;stroke-width:1.4;opacity:0}
+.col.on .pulse{animation:pulse 3s 1.4s ease-out infinite}
+@keyframes pulse{0%{opacity:.5;r:90px}100%{opacity:0;r:170px}}
+.lab{font-size:var(--t3);fill:var(--mute);font-weight:500;opacity:0;transition:opacity .8s 1.4s}
+.col.on .lab{opacity:1}
+.net.dim .spoke{opacity:.2}
+.net.dim .spoke.act{opacity:1;stroke:var(--ink)}
+
+.prog{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);display:flex;gap:8px}
+.prog i{display:block;width:36px;height:3px;border-radius:2px;background:var(--dim);transition:background .5s,width .5s var(--ease)}
+.prog i.on{background:var(--ink);width:60px}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;font-size:15px;font-weight:600;padding:8px 12px;border-radius:8px;opacity:0;transition:opacity .2s;white-space:nowrap;z-index:9}
+.tip.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="stage">
+<div class="slide" id="slide">
+  <div class="cols">
+    <section class="col c1">
+      <div class="cap">1인당 연평균 관람 횟수</div>
+      <div class="box">
+        <div class="plot" id="p1">
+          <div class="gl" style="top:0"></div><div class="gl" style="top:25%"></div><div class="gl" style="top:50%"></div><div class="gl" style="top:75%"></div>
+          <div class="base"></div>
+          <div class="bars">
+            <div class="bw" data-v="4.37" data-y="2019"><div class="bv n"><span>4.37</span><small>회</small></div><div class="bb"></div></div>
+            <div class="bw" data-v="2.44" data-y="2023"><div class="bv n"><span>2.44</span><small>회</small></div><div class="bb"></div></div>
+            <div class="bw hi" data-v="2.08" data-y="2025"><div class="bv n"><span>2.08</span><small>회</small></div><div class="bb"></div></div>
+          </div>
+          <svg class="trend"><path id="tp" d=""/></svg>
+          <div class="delta n" id="dl">↓ 52%</div>
+        </div>
+        <div class="xl n"><span>2019</span><span>2023</span><span>2025</span></div>
+      </div>
+    </section>
+
+    <section class="col c2">
+      <div class="box" style="top:0">
+        <div class="g g1">
+          <div class="gh"><span class="lb">전체 관객수</span><div class="big"><span class="p n" data-count="13.8">13.8%</span><span class="a">↓ 감소</span></div></div>
+          <div class="rw"><div class="fl" data-w="100"><span class="n">2024</span><b>1억 2천만명</b></div></div>
+          <div class="rw"><div class="fl hi" data-w="88.3"><span class="n">2025</span><b>1억 6백만명</b></div></div>
+        </div>
+        <div class="g g2">
+          <div class="gh"><span class="lb">특수상영 매출액</span><div class="big"><span class="p n" data-count="46.3">46.3%</span><span class="a">↑ 증가</span></div></div>
+          <div class="rw"><div class="fl" data-w="69"><span class="n">2024</span><b>759억원</b></div></div>
+          <div class="rw"><div class="fl hi" data-w="100"><span class="n">2025</span><b>1,100억원</b></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="col c3">
+      <div class="box" style="top:0">
+        <div class="net" id="net">
+          <svg viewBox="0 0 506 840" preserveAspectRatio="xMidYMid meet">
+            <circle class="ring" id="ring" cx="253" cy="420" r="196" style="--cx:253px;--cy:420px"/>
+            <g id="spokes"></g>
+            <circle class="pulse" cx="253" cy="420" r="90"/>
+            <g id="nodes"></g>
+            <text class="lab" x="253" y="140" text-anchor="middle">콘텐츠</text>
+            <text class="lab" x="500" y="452" text-anchor="end">부가 소비</text>
+            <text class="lab" x="6" y="452">관람 경험</text>
+          </svg>
+        </div>
+      </div>
+    </section>
+  </div>
+  <div class="prog" id="prog"><i class="on"></i><i></i><i></i><i></i></div>
+</div>
+</div>
+<div class="tip" id="tip"></div>
+<script>
+(function(){
+  var slide=document.getElementById('slide');
+  function fit(){var k=Math.min(innerWidth/1920,innerHeight/1080);slide.style.setProperty('--s',k);slide.style.width=(innerWidth/k)+'px';slide.style.height=(innerHeight/k)+'px';if(window.__ready){layout1();[].forEach.call(document.querySelectorAll('.c1.on .bw'),function(b){var h=parseFloat(b.dataset.h);b.querySelector('.bb').style.height=h+'px';b.querySelector('.bv').style.bottom=h+'px';});}}
+  addEventListener('resize',fit);
+  var cols=[].slice.call(document.querySelectorAll('.col')),step=0,MAX=3;
+  var prog=[].slice.call(document.querySelectorAll('#prog i'));
+
+  var NS='http://www.w3.org/2000/svg',cx=253,cy=420,R=196;
+  var items=[['공연·팬덤','콘텐츠',-90],['F&B','',-18],['굿즈·MD','',54],['프리미엄','상영',126],['특별관','',198]];
+  var spokes=document.getElementById('spokes'),nodes=document.getElementById('nodes'),net=document.getElementById('net');
+  items.forEach(function(it,i){
+    var a=it[2]*Math.PI/180,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);
+    var l=document.createElementNS(NS,'line');l.setAttribute('class','spoke');
+    l.setAttribute('x1',cx);l.setAttribute('y1',cy);l.setAttribute('x2',x);l.setAttribute('y2',y);
+    l.style.transitionDelay=(.3+i*.12)+'s';spokes.appendChild(l);
+    var g=document.createElementNS(NS,'g');g.setAttribute('class','nd');g.style.transitionDelay=(.6+i*.12)+'s';
+    g.innerHTML='<circle cx="'+x+'" cy="'+y+'" r="62"/>'+(it[1]?'<text x="'+x+'" y="'+(y-3)+'">'+it[0]+'</text><text x="'+x+'" y="'+(y+20)+'">'+it[1]+'</text>':'<text x="'+x+'" y="'+(y+6)+'">'+it[0]+'</text>');
+    g.addEventListener('mouseenter',function(){net.classList.add('dim');l.classList.add('act');});
+    g.addEventListener('mouseleave',function(){net.classList.remove('dim');l.classList.remove('act');});
+    nodes.appendChild(g);
+  });
+  var c=document.createElementNS(NS,'g');c.setAttribute('class','nd cr');c.style.transitionDelay='0s';
+  c.innerHTML='<circle cx="'+cx+'" cy="'+cy+'" r="92"/><text x="'+cx+'" y="'+(cy-2)+'">영화 관람</text><text class="s" x="'+cx+'" y="'+(cy+26)+'">방문 1회</text>';
+  nodes.appendChild(c);
+
+  function layout1(){
+    var plot=document.getElementById('p1'),H=plot.clientHeight,pts=[];
+    [].forEach.call(plot.querySelectorAll('.bw'),function(b){
+      var h=parseFloat(b.dataset.v)/4.6*(H-100);b.dataset.h=h;
+      pts.push([b.offsetLeft+b.offsetWidth/2,H-h]);
+    });
+    var up=84;
+    document.getElementById('tp').setAttribute('d','M'+pts[0][0]+','+(pts[0][1]-up)+' C'+(pts[0][0]+150)+','+(pts[0][1]-up)+' '+(pts[2][0]-150)+','+(pts[2][1]-up)+' '+pts[2][0]+','+(pts[2][1]-up));
+    var d=document.getElementById('dl');d.style.left=pts[1][0]+'px';d.style.top=((pts[0][1]+pts[2][1])/2-up)+'px';
+  }
+  layout1();window.__ready=1;fit();
+  function bars(card,on){
+    [].forEach.call(card.querySelectorAll('.bw'),function(b,i){
+      var bb=b.querySelector('.bb'),bv=b.querySelector('.bv'),h=on?parseFloat(b.dataset.h):0;
+      bb.style.transitionDelay=on?(.35+i*.18)+'s':'0s';
+      bv.style.transitionDelay=on?(.8+i*.18)+'s,'+(.35+i*.18)+'s':'0s';
+      bb.style.height=h+'px';bv.style.bottom=h+'px';
+      var el=bv.querySelector('span'),to=parseFloat(b.dataset.v),s=performance.now(),dl=350+i*180;
+      if(!on){el.textContent=b.dataset.v;return;}
+      (function f(now){var p=Math.max(0,Math.min((now-s-dl)/1200,1)),e=1-Math.pow(1-p,3);el.textContent=(to*e).toFixed(2);if(p<1)requestAnimationFrame(f);})(s);
+    });
+  }
+  function count(el,to,dur,delay){var s=performance.now();(function f(now){var p=Math.max(0,Math.min((now-s-delay)/dur,1)),e=1-Math.pow(1-p,3);el.textContent=(to*e).toFixed(1)+'%';if(p<1)requestAnimationFrame(f);})(s);}
+  function play(card){
+    card.classList.add('on');
+    if(card.classList.contains('c1'))bars(card,true);
+    if(card.classList.contains('c2')){
+      [].forEach.call(card.querySelectorAll('.fl'),function(f,i){f.style.transitionDelay=(.35+i*.18)+'s';f.style.width=f.dataset.w+'%';});
+      [].forEach.call(card.querySelectorAll('.big .p'),function(n,i){count(n,parseFloat(n.dataset.count),1100,900+i*80);});
+    }
+  }
+  function reset(card){
+    card.classList.remove('on');
+    if(card.classList.contains('c1'))bars(card,false);
+    if(card.classList.contains('c2'))[].forEach.call(card.querySelectorAll('.fl'),function(f){f.style.transitionDelay='0s';f.style.width='0%';});
+  }
+  function setStep(n){
+    n=Math.max(0,Math.min(MAX,n));
+    cols.forEach(function(c,i){var want=i+1<=n,has=c.classList.contains('on');if(want&&!has)play(c);if(!want&&has)reset(c);});
+    step=n;prog.forEach(function(d,i){d.classList.toggle('on',i===n);});
+  }
+  addEventListener('keydown',function(e){
+    if(['Enter','ArrowRight',' ','PageDown'].indexOf(e.key)>-1){e.preventDefault();setStep(step+1);}
+    else if(['ArrowLeft','Backspace','PageUp'].indexOf(e.key)>-1){e.preventDefault();setStep(step-1);}
+    else if(e.key==='Home')setStep(0);else if(e.key==='End')setStep(MAX);
+  });
+  cols.forEach(function(c,i){c.addEventListener('click',function(){
+    if(c.classList.contains('on')){reset(c);setTimeout(function(){play(c);},240);}else setStep(i+1);
+  });});
+  var tip=document.getElementById('tip');
+  [].forEach.call(document.querySelectorAll('.bw'),function(b){
+    b.addEventListener('mousemove',function(e){tip.textContent=b.dataset.y+'년 · '+b.dataset.v+'회';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY-38)+'px';tip.classList.add('show');});
+    b.addEventListener('mouseleave',function(){tip.classList.remove('show');});
+  });
+  setStep(0);window.__setStep=setStep;
+})();
+</script>
+</body>
+</html>
